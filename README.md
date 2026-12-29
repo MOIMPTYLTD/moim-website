@@ -73,10 +73,6 @@ python tests/interactions.py
 
 The browser tests use a loopback server, synthetic contact details and an isolated browser. The smoke test saves screenshots in `evidence/` for both languages at 320, 390, 768 and 1440 CSS pixels. The interaction suite exercises navigation, legal destinations, every topic, draft contents and both clipboard controls. Neither test opens a mail client.
 
-### Optional delivery after owner review
+### Release review
 
-GitHub Pages only serves static files. The simplest candidate is a hosted form endpoint such as [Formspree](https://formspree.io/plans/) if its current free tier permits commercial use, adequate volume and a hard stop without billing. Confirm pricing, processing locations, retention and privacy disclosures first. Keep sensitive reports and deletion requests on the existing direct channels.
-
-Configure a verified fixed recipient at the provider, never in a user-controlled routing field. Require spam filtering, rate limits, server-side validation and a provider-authenticated sender with validated Reply-To. Keep all private keys off the website. Use an explicit send action, keep the local draft on error or quota exhaustion, and distinguish provider acceptance from confirmed receipt. Obtain permission before any live test and verify receipt at office@moim.com.au.
-
-Before release: review all marketing claims against the actual app launch scope; supply approved real app captures and a verified store link when available; review screenshots and tests, and validate the mailbox end-to-end. Keep existing domain and GitHub Pages settings untouched until explicit release approval.
+See [MOIM-WEB-002](_release.md) for the consolidated checklist, screenshot placement, CI reproduction steps and an optional Workers Free delivery design. No delivery service is connected.

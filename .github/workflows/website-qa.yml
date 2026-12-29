@@ -45,12 +45,23 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
-      - name: Inspect public DNS and validate both HTTPS endpoints
+      - name: Verify www CNAME targets MOIMPTYLTD GitHub Pages
+        run: dig +short CNAME www.moim.com.au | grep -Fxi 'moimptyltd.github.io.'
+      - name: Verify apex IPv4 records point to GitHub Pages
+        if: ${{ !cancelled() }}
         run: |
-          dig +short CNAME www.moim.com.au
-          dig +short A moim.com.au
+          addresses=$(dig +short A moim.com.au)
+          test -n "$addresses"
+          for ip in $addresses; do
+            echo "$ip" | grep -Ex '185[.]199[.](108|109|110|111)[.]153'
+          done
+      - name: Validate HTTPS on www and apex
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
           for host in www.moim.com.au moim.com.au; do
             curl --silent --show-error --fail --head --max-time 15 "https://$host/"
             openssl s_client -connect "$host:443" -servername "$host" -verify_hostname "$host" -verify_return_error </dev/null 2>/dev/null | openssl x509 -noout -issuer -dates -ext subjectAltName
           done
-          curl --silent --show-error --fail --head --max-time 15 http://www.moim.com.au/
+      - name: Report HTTP response before enforcement
+        run: curl --silent --show-error --fail --head --max-time 15 http://www.moim.com.au/
