@@ -1,0 +1,16 @@
+{
+  "name": "moim-website-contact",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "send_email": [
+    { "name": "EMAIL", "destination_address": "office@moim.com.au" }
+  ],
+  "ratelimits": [
+    { "name": "SOURCE", "namespace_id": "730031", "simple": { "limit": 4, "period": 60 } },
+    { "name": "BURST", "namespace_id": "730032", "simple": { "limit": 20, "period": 60 } },
+    { "name": "REPLAY", "namespace_id": "730033", "simple": { "limit": 1, "period": 60 } }
+  ]
+}
