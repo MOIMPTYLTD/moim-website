@@ -222,7 +222,7 @@
   if (!['en','ko'].includes(initialLang)) initialLang = navigator.language && navigator.language.toLowerCase().startsWith('ko') ? 'ko' : 'en';
   setLang(initialLang);
 
-  // The static website prepares an email draft only; sending remains a user action.
+  // Contact delivery is primary; the generated email draft remains the fallback.
   const contactForm = document.querySelector('#contact-form');
   if (contactForm) {
     const topics = {
@@ -232,6 +232,8 @@
     const lang = () => document.documentElement.lang === 'ko' ? 'ko' : 'en';
     const topic = document.querySelector('#topic');
     const draftPanel = document.querySelector('#draft-panel');
+    const deliveryPanel = document.querySelector('#delivery');
+    const draftSubmit = document.querySelector('#draft-submit');
     const preview = document.querySelector('#draft-preview');
     const openEmail = document.querySelector('#open-email');
     const feedback = document.querySelector('#copy-feedback');
@@ -260,18 +262,29 @@
       draftPanel.hidden = false;
       feedback.textContent = '';
     }
-    contactForm.addEventListener('submit', event => {
-      event.preventDefault();
+    function validContactForm() {
       const message = contactForm.elements.message;
       message.setCustomValidity(message.value.trim() ? '' : (lang() === 'ko' ? '문의 내용을 입력해 주세요.' : 'Please enter your enquiry.'));
-      if (!contactForm.reportValidity()) return;
+      return contactForm.reportValidity();
+    }
+    contactForm.addEventListener('submit', event => {
+      event.preventDefault();
+      if (!validContactForm()) return;
       prepareDraft();
+      draftPanel.focus({preventScroll:true});
+      draftPanel.scrollIntoView({block:'start'});
+    });
+    draftSubmit.addEventListener('click', () => {
+      if (!validContactForm()) return;
+      prepareDraft();
+      deliveryPanel.hidden = true;
       draftPanel.focus({preventScroll:true});
       draftPanel.scrollIntoView({block:'start'});
     });
     contactForm.addEventListener('input', () => {
       contactForm.elements.message.setCustomValidity('');
       draftPanel.hidden = true;
+      deliveryPanel.hidden = true;
       preview.textContent = '';
       draftText = '';
       feedback.textContent = '';
