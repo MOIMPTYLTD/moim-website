@@ -49,25 +49,32 @@ with sync_playwright() as pw:
             page.goto(origin + '/contact.html?topic=' + topic)
             page.fill('#email', 'qa@example.invalid')
             page.fill('#message', 'MOIM synthetic 문의')
+            if topic in ('privacy', 'safety'):
+                page.click('#draft-submit')
+                expect(page.locator('#draft-panel')).to_be_visible()
+                expect(page.locator('#delivery')).to_be_hidden()
+                assert not requests and not challenges
+                assert page.is_disabled('#direct-submit')
+                continue
             page.click('button[type=submit]')
             expect(page.locator('#draft-panel')).to_be_visible()
-            assert not requests and not challenges
-            if topic in ('privacy', 'safety'):
-                expect(page.locator('#delivery')).to_be_hidden()
-                continue
-            page.click('#direct-send')
             expected = ('Accepted for delivery' if locale == 'en' else '접수되었습니다') if code == 202 else (
                 'could not be confirmed' if locale == 'en' else '확인할 수 없습니다')
             expect(page.locator('#delivery-status')).to_contain_text(expected)
             assert len(requests) == len(challenges) == 1
             assert requests[0]['topic'] == topic and requests[0]['token'] == 'fixture'
-            assert page.is_disabled('#direct-send') == (code == 202)
+            assert page.is_disabled('#direct-send')
+            assert page.is_disabled('#direct-submit')
             assert page.get_attribute('#open-email', 'href').startswith('mailto:office@moim.com.au?')
             expect(page.locator('#draft-preview')).to_contain_text('MOIM synthetic 문의')
             expect(page.locator('#copy-draft')).to_be_enabled()
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
             page.fill('#message', 'Edited')
             expect(page.locator('#draft-panel')).to_be_hidden()
+            page.click('#draft-submit')
+            expect(page.locator('#draft-panel')).to_be_visible()
+            expect(page.locator('#delivery')).to_be_hidden()
+            assert len(requests) == len(challenges) == 1
         page.close()
     browser.close()
 print('PASS 12 bilingual contact scenarios, mocked delivery only')

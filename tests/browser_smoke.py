@@ -61,12 +61,12 @@ with sync_playwright() as p:
     page.get_by_role('link',name='매장 등록 문의',exact=True).click()
     assert page.locator('#topic').input_value()=='business'
     assert page.locator('#draft-panel').is_hidden()
-    page.get_by_role('button',name='이메일 초안 만들기').click()
+    page.get_by_role('button',name='이메일 초안 사용하기').click()
     assert page.locator('#draft-panel').is_hidden()
     page.locator('#name').fill('QA synthetic')
     page.locator('#email').fill('qa@example.invalid')
     page.locator('#message').fill('QA: 문의 & 특수문자 + 테스트')
-    page.get_by_role('button',name='이메일 초안 만들기').click()
+    page.get_by_role('button',name='이메일 초안 사용하기').click()
     assert page.locator('#draft-panel').is_visible()
     uri=page.locator('#open-email').get_attribute('href')
     q=parse_qs(urlparse(uri).query)
@@ -74,7 +74,7 @@ with sync_playwright() as p:
     assert q['subject']==['MOIM Business Listing Enquiry']
     assert 'QA: 문의 & 특수문자 + 테스트' in q['body'][0]
     assert 'qa@example.invalid' in q['body'][0]
-    assert '아직 발송되지 않았습니다' in page.locator('#draft-panel').inner_text()
+    assert '이메일 초안 대체 방법' in page.locator('#draft-panel').inner_text()
     page.get_by_role('button',name='초안 복사').click()
     page.wait_for_function("document.querySelector('#copy-feedback').textContent.includes('복사되었습니다')")
     assert 'QA: 문의 & 특수문자 + 테스트' in page.evaluate('navigator.clipboard.readText()')
