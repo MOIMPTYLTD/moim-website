@@ -20,7 +20,7 @@ const providerCode = error => {
   const name = error && typeof error.name === 'string' ? error.name : '';
   return /^[A-Za-z0-9_.-]{1,40}$/.test(name) ? name : 'unknown';
 };
-async function fetchWithTimeout(input, init, milliseconds) {
+async function fetchWithTimeout(input, init, milliseconds = 8000) {
   let timer;
   const timeout = new Promise((_, reject) => {
     timer = setTimeout(() => reject(new Error('turnstile_timeout')), milliseconds);
@@ -86,7 +86,7 @@ export default {
       const result = await fetchWithTimeout('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
         method: 'POST', redirect: 'manual',
         body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: data.token, remoteip: ip })
-      });
+      }, 8000);
       if (!result.ok) {
         diagnostic('turnstile_http_error', { status: result.status });
         return reply(503);
