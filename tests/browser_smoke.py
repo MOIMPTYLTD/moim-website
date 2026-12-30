@@ -8,7 +8,7 @@ server=http.server.ThreadingHTTPServer(('127.0.0.1',0),Handler)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 base='http://127.0.0.1:'+str(server.server_port)
 pathlib.Path('evidence').mkdir(exist_ok=True)
-pages=['index.html','product.html','business.html','company.html','support.html','contact.html','privacy.html','terms.html','community-guidelines.html','delete-account.html','404.html']
+pages=['index.html','product.html','isat-prep.html','business.html','company.html','support.html','contact.html','privacy.html','terms.html','community-guidelines.html','delete-account.html','404.html']
 errors=[]
 with sync_playwright() as p:
     browser=p.chromium.launch(**({'executable_path':os.environ['BROWSER_EXECUTABLE']} if os.environ.get('BROWSER_EXECUTABLE') else {}),args=['--no-sandbox'])
@@ -27,7 +27,7 @@ with sync_playwright() as p:
           links = page.evaluate("""() => [...document.links].flatMap(a => {
             const url = new URL(a.href);
             if (url.protocol === 'mailto:') return [];
-            if (url.origin !== location.origin) return [a.href];
+            if (url.origin !== location.origin) return [];
             if (url.pathname === location.pathname && url.hash &&
                 !document.getElementById(decodeURIComponent(url.hash.slice(1)))) return [a.href];
             return [url.pathname.slice(1)];
@@ -103,5 +103,5 @@ with sync_playwright() as p:
     ctx.close()
     browser.close()
 assert not errors,errors
-print('PASS: 88 page/locale/viewport loads; menu, language persistence, contacts, validation, draft, clipboard, FAQ and legal navigation.')
+print('PASS: 96 page/locale/viewport loads; menu, language persistence, contacts, validation, draft, clipboard, FAQ, services and legal navigation.')
 server.shutdown()

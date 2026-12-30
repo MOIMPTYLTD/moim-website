@@ -57,7 +57,7 @@ def check_contact(page, base):
 def check_navigation(page, base, lang):
     page.goto(base)
     mobile = page.is_visible(".menu-btn")
-    for dest in ["product", "business", "company", "support", "contact"]:
+    for dest in ["product", "isat-prep", "business", "company", "support", "contact"]:
         if mobile:
             page.click(".menu-btn")
         area = ".mobile-menu" if mobile else ".navbar"

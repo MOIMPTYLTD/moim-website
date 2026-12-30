@@ -12,7 +12,7 @@ class Links(HTMLParser):
             target=attrs.get('href') or attrs.get('src')
             if target:self.links.append(target)
 pages=list(root.glob('*.html'))
-assert len(pages)==11, len(pages)
+assert len(pages)==12, len(pages)
 checked=0
 for path in pages:
     parser=Links();parser.feed(path.read_text())

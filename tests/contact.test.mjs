@@ -7,11 +7,12 @@ const valid = { topic: 'general', name: 'QA', email: 'qa@example.invalid', messa
 const origin = 'https://www.moim.com.au';
 const allowed = { limit: async () => ({ success: true }) };
 const denied = { limit: async () => ({ success: false }) };
-async function exercise(t, { data = valid, env = {}, headers = {}, method = 'POST', check = {}, result = { messageId: 'stub' } } = {}) {
+async function exercise(t, { data = valid, env = {}, headers = {}, method = 'POST', check = {}, result = { messageId: 'stub' }, turnstileDelay = 0 } = {}) {
   const mail = [];
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     assert.equal(url, 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
     assert.equal(options.body.get('response'), data.token);
+    if (turnstileDelay) await new Promise(resolve => setTimeout(resolve, turnstileDelay));
     return Response.json({ success: true, hostname: 'www.moim.com.au', action: 'moim_contact', ...check });
   });
   const request = new Request('https://moim-website-contact.example.workers.dev/contact', {
@@ -54,6 +55,13 @@ test('missing acceptance ID', async t => {
 test('contact timeout path does not require AbortSignal.timeout', () => {
   assert.equal(readFileSync(new URL('../_contact/worker.mjs', import.meta.url), 'utf8').includes('AbortSignal.timeout'), false);
   assert.equal(readFileSync(new URL('../delivery.js', import.meta.url), 'utf8').includes('AbortSignal.timeout'), false);
+});
+test('delayed Turnstile response is not treated as an immediate timeout', async t => {
+  const started = Date.now();
+  const { response, mail } = await exercise(t, { turnstileDelay: 25 });
+  assert.ok(Date.now() - started >= 20);
+  assert.equal(response.status, 202);
+  assert.equal(mail.length, 1);
 });
 test('provider diagnostics are stage-only and sanitized', async t => {
   const logs = [];

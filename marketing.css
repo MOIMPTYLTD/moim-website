@@ -131,6 +131,36 @@
 .feature-nav{display:flex;flex-wrap:wrap;gap:8px;margin:-9px 0 24px}
 .feature-nav a{border:1px solid #dfd2ee;background:white;color:#563384;border-radius:24px;padding:8px 14px;font-size:14px;font-weight:650}
 .marketing-page [id]{scroll-margin-top:calc(var(--header) + 14px)}
+.services-section{background:linear-gradient(180deg,#fbfaff 0%,#f5efff 100%)}
+.service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.service-card{border:1px solid #e4d9f1;border-radius:22px;padding:28px;background:#fff;min-width:0;box-shadow:0 10px 30px #5f3a8b0a}
+.service-card.service-isat{background:linear-gradient(145deg,#fff,#f7f0ff);border-color:#d9c5f4}
+.service-mark{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:var(--violet-bg);color:var(--purple);font-size:12px;font-weight:900;letter-spacing:.08em;margin-bottom:20px}
+.service-isat .service-mark{background:#e9ddff;color:#5c25ad}
+.service-kicker{margin:0 0 8px;color:#76529f;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.service-card h3{font-size:28px;margin:0 0 10px}
+.service-card>p:not(.service-kicker):not(.isat-service-status){margin:0;color:#5e536b;font-size:15px;line-height:1.7;max-width:520px}
+.service-card .btn{margin-top:22px}
+.service-actions{display:flex;gap:9px;flex-wrap:wrap}
+.service-actions .btn{margin-top:22px}
+.isat-service-status{margin:12px 0 0;color:#755f89;font-size:12px;line-height:1.5}
+.isat-hero{background:linear-gradient(120deg,#fbfaff,#ede4ff)}
+.isat-page .page-hero .subhead{max-width:720px}
+.isat-page .page-hero .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.isat-page .page-hero .isat-service-status{margin-top:15px}
+.isat-visual{background:linear-gradient(180deg,#fff,#faf7ff)}
+.isat-action-strip{background:#45247c}
+.isat-cta.is-disabled,.isat-cta[aria-disabled="true"]{opacity:.5;cursor:not-allowed;box-shadow:none}
+.isat-cta.is-disabled:hover,.isat-cta[aria-disabled="true"]:hover{transform:none}
+@media(max-width:760px){
+ .service-grid{grid-template-columns:1fr}
+ .service-card{padding:22px}
+ .service-card h3{font-size:25px}
+ .service-actions{display:grid;grid-template-columns:1fr}
+ .service-actions .btn{width:100%}
+ .isat-page .page-hero .hero-actions{display:grid;grid-template-columns:1fr}
+ .isat-page .page-hero .hero-actions .btn{width:100%}
+}
 
 /* Keep the illustration, caption and bilingual headlines clear at narrow widths. */
 .marketing-page :is(h1,h2,h3){text-wrap:balance}
