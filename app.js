@@ -1,22 +1,24 @@
 (function () {
   const copy = {
     en: {
-      navProduct: 'Explore the app', navBusiness: 'For business', navCompany: 'Company', navSupport: 'Support', navContact: 'Contact',
+      navProduct: 'Explore the app', navBusiness: 'For business', navCompany: 'Company', navSupport: 'Support', navIsat: 'ISAT Prep', navContact: 'Contact',
       footerTag: 'A local Korean community platform for life abroad.',
       footerExplore: 'Explore', footerCompany: 'Company', footerHelp: 'Help & legal',
       footerProduct: 'Product', footerBusiness: 'For business', footerAbout: 'About MOIM', footerContact: 'Contact',
       footerSupport: 'Support', footerPrivacy: 'Privacy Policy', footerTerms: 'Terms of Service', footerGuidelines: 'Community Guidelines', footerDelete: 'Delete account',
       backHome: 'Back to MOIM', language: 'Language', skipLink: 'Skip to content',
+      isatStatusPending: 'ISAT Prep destination is being verified.', isatStatusReady: 'ISAT Prep is ready to open.',
       companyLine: 'MOIM PTY LTD · ABN 16 700 316 490 · Australia',
       rightsLine: 'MOIM™ © 2026 MOIM PTY LTD. All rights reserved.'
     },
     ko: {
-      navProduct: '모임 앱', navBusiness: '비즈니스', navCompany: '회사 소개', navSupport: '고객지원', navContact: '문의',
+      navProduct: '모임 앱', navBusiness: '비즈니스', navCompany: '회사 소개', navSupport: '고객지원', navIsat: 'ISAT Prep', navContact: '문의',
       footerTag: '해외 생활을 위한 지역 기반 한인 커뮤니티 플랫폼.',
       footerExplore: '둘러보기', footerCompany: '회사', footerHelp: '고객지원 및 법률',
       footerProduct: '제품', footerBusiness: '비즈니스', footerAbout: 'MOIM 소개', footerContact: '문의',
       footerSupport: '고객지원', footerPrivacy: '개인정보처리방침', footerTerms: '이용약관', footerGuidelines: '커뮤니티 가이드라인', footerDelete: '계정 삭제',
       backHome: 'MOIM으로 돌아가기', language: '언어', skipLink: '본문 바로가기',
+      isatStatusPending: 'ISAT Prep 연결을 확인하고 있습니다.', isatStatusReady: 'ISAT Prep을 열 수 있습니다.',
       companyLine: 'MOIM PTY LTD · ABN 16 700 316 490 · Australia',
       rightsLine: 'MOIM™ © 2026 MOIM PTY LTD. All rights reserved.'
     }
@@ -27,6 +29,7 @@
     'business.html': { en: 'For business', ko: '비즈니스' },
     'company.html': { en: 'Company', ko: '회사' },
     'support.html': { en: 'Support', ko: '고객지원' },
+    'isat-prep.html': { en: 'ISAT Prep', ko: 'ISAT Prep' },
     'contact.html': { en: 'Contact', ko: '문의하기' },
     'privacy.html': { en: 'Privacy Policy', ko: '개인정보처리방침' },
     'terms.html': { en: 'Terms of Service', ko: '이용약관' },
@@ -50,6 +53,7 @@
             <a href="business.html" data-nav="business.html" data-i18n="navBusiness">For business</a>
             <a href="company.html" data-nav="company.html" data-i18n="navCompany">Company</a>
             <a href="support.html" data-nav="support.html" data-i18n="navSupport">Support</a>
+            <a href="isat-prep.html" data-nav="isat-prep.html" data-i18n="navIsat">ISAT Prep</a>
           </nav>
           <div class="nav-tools">
             <div class="lang-switch" aria-label="Language selector">
@@ -66,6 +70,7 @@
             <a href="business.html" data-i18n="navBusiness">For business</a>
             <a href="company.html" data-i18n="navCompany">Company</a>
             <a href="support.html" data-i18n="navSupport">Support</a>
+            <a href="isat-prep.html" data-i18n="navIsat">ISAT Prep</a>
             <a href="contact.html" data-nav="contact.html" data-i18n="navContact">Contact</a>
             <div class="mobile-menu-footer">
               <div class="lang-switch"><button type="button" data-lang-btn="en">EN</button><button type="button" data-lang-btn="ko">한국어</button></div>
@@ -89,6 +94,7 @@
           <div class="footer-col">
             <h4 data-i18n="footerExplore">Explore</h4>
             <a href="product.html" data-i18n="footerProduct">Product</a>
+            <a href="isat-prep.html" data-i18n="navIsat">ISAT Prep</a>
             <a href="business.html" data-i18n="footerBusiness">For business</a>
           </div>
           <div class="footer-col">
@@ -221,6 +227,32 @@
   try { initialLang = localStorage.getItem('moim-lang') || initialLang; } catch (_) {}
   if (!['en','ko'].includes(initialLang)) initialLang = navigator.language && navigator.language.toLowerCase().startsWith('ko') ? 'ko' : 'en';
   setLang(initialLang);
+
+  function verifyIsatDestination() {
+    const ctas = Array.from(document.querySelectorAll('[data-isat-cta]'));
+    if (!ctas.length) return;
+    const statuses = Array.from(document.querySelectorAll('[data-isat-status]'));
+    const setState = ready => {
+      ctas.forEach(cta => {
+        cta.setAttribute('aria-disabled', String(!ready));
+        cta.dataset.isatVerified = String(ready);
+        cta.classList.toggle('is-disabled', !ready);
+      });
+      statuses.forEach(status => {
+        status.dataset.i18n = ready ? 'isatStatusReady' : 'isatStatusPending';
+        status.textContent = copy[document.documentElement.lang === 'ko' ? 'ko' : 'en'][status.dataset.i18n];
+      });
+    };
+    setState(false);
+    fetch('https://isat.moim.com.au/', { mode: 'no-cors', cache: 'no-store' })
+      .then(() => setState(true))
+      .catch(() => setState(false));
+  }
+  document.addEventListener('click', event => {
+    const cta = event.target.closest('[data-isat-cta]');
+    if (cta?.getAttribute('aria-disabled') === 'true') event.preventDefault();
+  });
+  verifyIsatDestination();
 
   // Contact delivery is primary; the generated email draft remains the fallback.
   const contactForm = document.querySelector('#contact-form');
