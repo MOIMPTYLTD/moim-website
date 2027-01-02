@@ -1,7 +1,7 @@
 (function () {
   const copy = {
     en: {
-      navProduct: 'Explore the app', navBusiness: 'For business', navCompany: 'Company', navSupport: 'Support', navIsat: 'ISAT Prep', navContact: 'Contact',
+      navProduct: 'Explore the app', navBusiness: 'For business', navCompany: 'Company', navSupport: 'Support', navEducation: 'Education', navContact: 'Contact',
       footerTag: 'A local Korean community platform for life abroad.',
       footerExplore: 'Explore', footerCompany: 'Company', footerHelp: 'Help & legal',
       footerProduct: 'Product', footerBusiness: 'For business', footerAbout: 'About MOIM', footerContact: 'Contact',
@@ -12,7 +12,7 @@
       rightsLine: 'MOIM™ © 2026 MOIM PTY LTD. All rights reserved.'
     },
     ko: {
-      navProduct: '모임 앱', navBusiness: '비즈니스', navCompany: '회사 소개', navSupport: '고객지원', navIsat: 'ISAT Prep', navContact: '문의',
+      navProduct: '모임 앱', navBusiness: '비즈니스', navCompany: '회사 소개', navSupport: '고객지원', navEducation: 'Education', navContact: '문의',
       footerTag: '해외 생활을 위한 지역 기반 한인 커뮤니티 플랫폼.',
       footerExplore: '둘러보기', footerCompany: '회사', footerHelp: '고객지원 및 법률',
       footerProduct: '제품', footerBusiness: '비즈니스', footerAbout: 'MOIM 소개', footerContact: '문의',
@@ -53,7 +53,7 @@
             <a href="business.html" data-nav="business.html" data-i18n="navBusiness">For business</a>
             <a href="company.html" data-nav="company.html" data-i18n="navCompany">Company</a>
             <a href="support.html" data-nav="support.html" data-i18n="navSupport">Support</a>
-            <a href="isat-prep.html" data-nav="isat-prep.html" data-i18n="navIsat">ISAT Prep</a>
+            <a href="education.html" data-education data-nav="education.html" data-i18n="navEducation">Education</a>
           </nav>
           <div class="nav-tools">
             <div class="lang-switch" aria-label="Language selector">
@@ -70,7 +70,7 @@
             <a href="business.html" data-i18n="navBusiness">For business</a>
             <a href="company.html" data-i18n="navCompany">Company</a>
             <a href="support.html" data-i18n="navSupport">Support</a>
-            <a href="isat-prep.html" data-i18n="navIsat">ISAT Prep</a>
+            <a href="education.html" data-education data-nav="education.html" data-i18n="navEducation">Education</a>
             <a href="contact.html" data-nav="contact.html" data-i18n="navContact">Contact</a>
             <div class="mobile-menu-footer">
               <div class="lang-switch"><button type="button" data-lang-btn="en">EN</button><button type="button" data-lang-btn="ko">한국어</button></div>
@@ -94,7 +94,7 @@
           <div class="footer-col">
             <h4 data-i18n="footerExplore">Explore</h4>
             <a href="product.html" data-i18n="footerProduct">Product</a>
-            <a href="isat-prep.html" data-i18n="navIsat">ISAT Prep</a>
+            <a href="education.html" data-education data-nav="education.html" data-i18n="navEducation">Education</a>
             <a href="business.html" data-i18n="footerBusiness">For business</a>
           </div>
           <div class="footer-col">
@@ -357,3 +357,15 @@
   });
 
 })();
+
+/* Keep the local education page usable while the custom domain is provisioning. */
+if (document.querySelector('[data-education]')) {
+  fetch('https://edu.moim.com.au/health', { credentials:'omit', referrerPolicy:'no-referrer', redirect:'error' })
+    .then(response => response.ok ? response.text() : '')
+    .then(status => {
+      if (status === 'moim-education-v1') document.querySelectorAll('[data-education]').forEach(link => {
+        link.href = 'https://edu.moim.com.au/?lang=' + (document.documentElement.lang === 'ko' ? 'ko' : 'en');
+        link.addEventListener('click', () => { link.search = '?lang=' + (document.documentElement.lang === 'ko' ? 'ko' : 'en') });
+      });
+    }).catch(() => {});
+}
